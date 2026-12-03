@@ -219,6 +219,68 @@ function aviso(texto) {
   setTimeout(function () { t.classList.remove('visible'); }, 2200);
 }
 
+/* -------------------------------- lightbox -------------------------------- */
+/**
+ * Galería a pantalla completa. Reutiliza el patrón del modal de servicios:
+ * overlay, cierre con Escape, foco atrapado y devolución del foco al cerrar.
+ */
+var lbIndice = 0;
+var lbFocoPrevio = null;
+
+function lbLista() {
+  return Array.isArray(CONTENIDO.galeria) ? CONTENIDO.galeria : [];
+}
+function lbActivo() {
+  var c = $('lightbox');
+  return !!(c && c.classList.contains('activo'));
+}
+function abrirLightbox(indice) {
+  var lista = lbLista();
+  var caja = $('lightbox');
+  if (!lista.length || !caja) return;
+  lbIndice = ((indice % lista.length) + lista.length) % lista.length;
+  lbFocoPrevio = document.activeElement;
+  caja.classList.add('activo');
+  caja.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  pintarLightbox();
+  var cerrar = $('lbCerrar');
+  if (cerrar) cerrar.focus();
+}
+function pintarLightbox() {
+  var lista = lbLista();
+  var foto = lista[lbIndice] || {};
+  var img = $('lbImagen');
+  if (img) {
+    img.src = foto.imagen || '';
+    img.alt = foto.alt || 'Foto de instalación de SAMEM';
+  }
+  var pie = $('lbPie');
+  if (pie) pie.textContent = foto.alt || '';
+  var contador = $('lbContador');
+  if (contador) contador.textContent = (lbIndice + 1) + ' / ' + lista.length;
+  // Con una sola foto no tiene sentido enseñar flechas.
+  var simple = lista.length < 2;
+  ['lbPrev', 'lbNext'].forEach(function (id) {
+    var b = $(id);
+    if (b) b.hidden = simple;
+  });
+}
+function cerrarLightbox() {
+  var caja = $('lightbox');
+  if (!caja || !caja.classList.contains('activo')) return;
+  caja.classList.remove('activo');
+  caja.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (lbFocoPrevio && lbFocoPrevio.focus) lbFocoPrevio.focus();
+}
+function moverLightbox(delta) {
+  var lista = lbLista();
+  if (lista.length < 2) return;
+  lbIndice = ((lbIndice + delta) % lista.length + lista.length) % lista.length;
+  pintarLightbox();
+}
+
 /* -------------------------------- carrusel -------------------------------- */
 function initCarrusel() {
   document.querySelectorAll('[data-carrusel]').forEach(function (root) {
@@ -418,16 +480,80 @@ document.addEventListener('DOMContentLoaded', function () {
   if (btnCerrar) btnCerrar.addEventListener('click', cerrarModal);
   if ($('overlay')) $('overlay').addEventListener('click', function (e) { if (e.target === this) cerrarModal(); });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') cerrarModal();
-    // Foco atrapado dentro del modal mientras está abierto.
-    if (e.key === 'Tab' && $('overlay') && $('overlay').classList.contains('activo')) {
-      var focos = $('overlay').querySelectorAll('a[href],button:not([disabled]),input,textarea,select,[tabindex]:not([tabindex="-1"])');
+    var enLightbox = lbActivo();
+    var enModal = $('overlay') && $('overlay').classList.contains('activo');
+
+    if (e.key === 'Escape') {
+      if (enLightbox) cerrarLightbox();
+      else cerrarModal();
+      return;
+    }
+    // Flechas para pasar de foto, solo dentro de la galería.
+    if (enLightbox && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      moverLightbox(e.key === 'ArrowLeft' ? -1 : 1);
+      return;
+    }
+    // Foco atrapado: en el diálogo que esté abierto (lightbox tiene prioridad).
+    if (e.key === 'Tab') {
+      var contenedor = enLightbox ? $('lightbox') : (enModal ? $('overlay') : null);
+      if (!contenedor) return;
+      var focos = contenedor.querySelectorAll('a[href],button:not([disabled]),input,textarea,select,[tabindex]:not([tabindex="-1"])');
       if (!focos.length) return;
-      var primero = focos[0], ultimo = focos[focos.length - 1];
+      var visibles = Array.prototype.filter.call(focos, function (b) { return !b.hidden && b.offsetParent !== null; });
+      if (!visibles.length) return;
+      var primero = visibles[0];
+      var ultimo = visibles[visibles.length - 1];
       if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
       else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
     }
   });
+
+  /* ---------------------------- lightbox: enlaces ---------------------------- */
+  var galeria = document.querySelector('[data-carrusel][data-label="imagen"]');
+  if (galeria) {
+    // Se distingue toque de arrastre: si el dedo se movió, NO se abre la foto
+    // (el gesto era pasar de imagen en el carrusel).
+    var xToque = null;
+    var arrastro = false;
+    galeria.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) { xToque = e.touches[0].clientX; arrastro = false; }
+    }, { passive: true });
+    galeria.addEventListener('touchmove', function (e) {
+      if (xToque !== null && e.touches.length === 1 && Math.abs(e.touches[0].clientX - xToque) > 10) arrastro = true;
+    }, { passive: true });
+    // Delegado: las fotos se reconstruyen al llegar datos, así que enganchar
+    // cada una se perdería.
+    galeria.addEventListener('click', function (e) {
+      if (arrastro) { arrastro = false; return; }
+      var slide = e.target.closest ? e.target.closest('.slide') : null;
+      if (!slide) return;
+      var slides = Array.prototype.slice.call(galeria.querySelectorAll('.slide'));
+      var indice = slides.indexOf(slide);
+      if (indice >= 0) abrirLightbox(indice);
+    });
+  }
+
+  if ($('lbCerrar')) $('lbCerrar').addEventListener('click', cerrarLightbox);
+  if ($('lbPrev')) $('lbPrev').addEventListener('click', function () { moverLightbox(-1); });
+  if ($('lbNext')) $('lbNext').addEventListener('click', function () { moverLightbox(1); });
+  if ($('lightbox')) {
+    // Cerrar al tocar el fondo (no la foto ni los botones).
+    $('lightbox').addEventListener('click', function (e) { if (e.target === this) cerrarLightbox(); });
+    // Deslizar con el dedo dentro de la galería.
+    var lbx = null, lby = null;
+    $('lightbox').addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) { lbx = e.touches[0].clientX; lby = e.touches[0].clientY; }
+    }, { passive: true });
+    $('lightbox').addEventListener('touchend', function (e) {
+      if (lbx === null) return;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - lbx;
+      var dy = t.clientY - lby;
+      lbx = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) moverLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
 
   var btnCompartir = $('btnCompartir');
   if (btnCompartir) btnCompartir.addEventListener('click', compartir);

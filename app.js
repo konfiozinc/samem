@@ -38,7 +38,7 @@ var CONTENIDO_DEFECTO = {
   servicios: [],
   porque: [],
   galeria: [],
-  contacto: { whatsapp: '573225288034', telefono: '573225288024', email: 'samemsoluciones@gmail.com', instagram: 'https://www.instagram.com/samemsoluciones', horario: 'Atención: 24 horas · 7 días a la semana', saludo: 'Hola Johnatan, quiero información sobre los servicios de SAMEM' }
+  contacto: { whatsapp: '573225288034', telefono: '573225288024', email: 'samemsoluciones@gmail.com', instagram: 'https://www.instagram.com/samemsoluciones', horario: 'Atención: 24 horas · 7 días a la semana', saludo: 'Hola Johnatan, quiero información sobre los servicios de SAMEM', saludoVisita: 'Hola Johnatan, quiero solicitar una visita técnica para cotizar los servicios de SAMEM' }
 };
 
 var CONTENIDO = CONTENIDO_DEFECTO;
@@ -109,6 +109,15 @@ function aplicarContenido() {
   if (insta) insta.href = CONTENIDO.contacto.instagram || insta.href;
   var horario = document.querySelector('.horario');
   if (horario) horario.textContent = '🕐 ' + (CONTENIDO.contacto.horario || '');
+
+  // Botón de cotización: va DESPUÉS del bucle de WhatsApp para que use su
+  // propio mensaje (visita técnica) y no el genérico.
+  var cotizar = $('btnCotizar');
+  if (cotizar) {
+    var numero = String(CONTENIDO.contacto.whatsapp || '').replace(/\D/g, '');
+    var mensaje = CONTENIDO.contacto.saludoVisita || 'Hola, quiero solicitar una visita técnica';
+    cotizar.href = 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensaje);
+  }
 
   construirServicios();
   construirGaleria();
@@ -303,12 +312,26 @@ function guardarCache(c) {
 }
 
 function fusionar(base, nuevo) {
-  // Fusión superficial por rama: si la nube trae una rama vacía, no se pierde la local.
+  // Fusión por ramas. Las ramas con forma de objeto (hero, sobre, contacto) se
+  // completan CAMPO A CAMPO: si mañana se añade un campo nuevo y la nube aún no
+  // lo tiene, no se pierde (antes la rama de la nube la reemplazaba entera y el
+  // campo nuevo caía al texto de emergencia). Los arrays se toman del que más
+  // manda solo si traen contenido, y los vacíos no borran nada.
   var salida = JSON.parse(JSON.stringify(base));
   Object.keys(nuevo || {}).forEach(function (k) {
     var v = nuevo[k];
     if (v === null || v === undefined) return;
-    if (Array.isArray(v) && v.length === 0) return;
+    if (Array.isArray(v)) {
+      if (v.length) salida[k] = v;
+      return;
+    }
+    if (typeof v === 'object' && salida[k] && typeof salida[k] === 'object' && !Array.isArray(salida[k])) {
+      Object.keys(v).forEach(function (kk) {
+        if (v[kk] === null || v[kk] === undefined) return;
+        salida[k][kk] = v[kk];
+      });
+      return;
+    }
     salida[k] = v;
   });
   return salida;
@@ -342,6 +365,39 @@ function cargarContenido() {
     .catch(function () {
       // Sin red o sin permisos: la tarjeta ya está pintada con el respaldo local.
     });
+}
+
+/* ------------------------------ scroll reveal ------------------------------ */
+/**
+ * Muestra las secciones con una entrada suave al entrar en pantalla.
+ *
+ * Tres salvaguardas, porque un reveal mal hecho rompe la tarjeta:
+ *   1. Si el visitante pide «reducir movimiento», se revela TODO al instante
+ *      (el CSS además fuerza opacity:1, así que nunca queda nada invisible).
+ *   2. Si el navegador no trae IntersectionObserver, también se revela todo.
+ *   3. La clase `.js` la pone un script en el <head>: sin JavaScript no existe
+ *      y por tanto el CSS ni siquiera oculta los elementos.
+ */
+function initRevelar() {
+  var nodos = document.querySelectorAll('[data-revelar]');
+  if (!nodos.length) return;
+
+  var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducir || !('IntersectionObserver' in window)) {
+    Array.prototype.forEach.call(nodos, function (n) { n.classList.add('revelado'); });
+    return;
+  }
+
+  var observador = new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('revelado');
+        observador.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+
+  Array.prototype.forEach.call(nodos, function (n) { observador.observe(n); });
 }
 
 /* -------------------------------- arranque -------------------------------- */
@@ -380,6 +436,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (anio) anio.textContent = new Date().getFullYear();
 
   initCarrusel();
+  initRevelar();
   cargarContenido();
 
   if ('serviceWorker' in navigator) {

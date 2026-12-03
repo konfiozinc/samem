@@ -49,6 +49,15 @@
   header.barra{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);padding:.8rem 1rem;margin-bottom:1rem;position:sticky;top:0;z-index:20}
   header.barra .marca{font-weight:800;color:var(--marca);letter-spacing:.02em}
   header.barra .quien{font-size:.82rem;color:var(--tenue);margin-left:auto}
+
+  /* ---------- Cambiar contraseña ---------- */
+  [hidden]{display:none!important}
+  #modalClave{position:fixed;inset:0;background:rgba(12,16,24,.55);display:grid;place-items:center;padding:1.2rem;z-index:70}
+  .caja-clave{background:var(--blanco);border-radius:16px;box-shadow:0 12px 40px rgba(16,24,40,.25);padding:1.6rem;width:100%;max-width:420px;border-top:5px solid var(--marca)}
+  .caja-clave h2{margin:0 0 .2rem;font-size:1.15rem}
+  .caja-clave .ayuda{margin:0 0 .8rem;color:var(--tenue);font-size:.85rem}
+  .acciones-clave{display:flex;gap:.7rem;justify-content:flex-end;margin-top:1.2rem}
+  .msg-ok{color:var(--ok);font-size:.85rem;margin-top:.7rem;min-height:1.2em;font-weight:600}
   .tabs{display:flex;gap:.4rem;overflow:auto;margin-bottom:1rem;padding-bottom:.2rem}
   .tab{background:var(--blanco);border:1px solid var(--linea);border-radius:999px;padding:.45rem 1rem;font-size:.9rem;font-weight:600;color:var(--tenue);white-space:nowrap}
   .tab[aria-selected="true"]{background:var(--marca);border-color:var(--marca);color:#fff}
@@ -100,6 +109,7 @@
   <header class="barra">
     <span class="marca">SAMEM</span>
     <span class="quien" id="quien"></span>
+    <button class="btn btn-sec" type="button" id="btnClave">Cambiar contraseña</button>
     <button class="btn btn-sec" type="button" id="btnSalir">Salir</button>
   </header>
 
@@ -197,6 +207,32 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══════════ CAMBIAR CONTRASEÑA ══════════ -->
+<div id="modalClave" hidden>
+  <form class="caja-clave" id="formClave">
+    <h2>Cambiar contraseña</h2>
+    <p class="ayuda">Tu contraseña es personal: no hace falta compartirla con nadie.</p>
+
+    <label for="clave-actual">Contraseña actual</label>
+    <input id="clave-actual" type="password" autocomplete="current-password" required>
+
+    <label for="clave-nueva">Contraseña nueva</label>
+    <input id="clave-nueva" type="password" autocomplete="new-password" required minlength="8">
+    <p class="aviso">Mínimo 8 caracteres. Mejor si mezcla letras y números.</p>
+
+    <label for="clave-repetir">Repite la contraseña nueva</label>
+    <input id="clave-repetir" type="password" autocomplete="new-password" required minlength="8">
+
+    <div class="msg-error" id="claveError" role="alert"></div>
+    <div class="msg-ok" id="claveOk" role="status"></div>
+
+    <div class="acciones-clave">
+      <button class="btn btn-sec" type="button" id="btnCancelarClave">Cancelar</button>
+      <button class="btn btn-principal" type="submit" id="btnCambiarClave" style="width:auto">Cambiar contraseña</button>
+    </div>
+  </form>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

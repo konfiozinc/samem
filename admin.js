@@ -473,6 +473,69 @@
     cargar();
   }
 
+  /* ========================= CAMBIAR CONTRASEÑA ========================= */
+  function abrirClave() {
+    $('claveError').textContent = '';
+    $('claveOk').textContent = '';
+    $('formClave').reset();
+    $('modalClave').hidden = false;
+    $('clave-actual').focus();
+  }
+  function cerrarClave() {
+    $('modalClave').hidden = true;
+  }
+
+  function cambiarClave(evento) {
+    if (evento) evento.preventDefault();
+    var err = $('claveError');
+    var bien = $('claveOk');
+    err.textContent = '';
+    bien.textContent = '';
+
+    var actual = $('clave-actual').value;
+    var nueva = $('clave-nueva').value;
+    var repetir = $('clave-repetir').value;
+    var usuario = auth && auth.currentUser;
+
+    if (!usuario) { err.textContent = 'La sesión se cerró. Vuelve a entrar.'; return; }
+    if (!actual) { err.textContent = 'Escribe tu contraseña actual.'; return; }
+    if (nueva.length < 8) { err.textContent = 'La contraseña nueva debe tener al menos 8 caracteres.'; return; }
+    if (nueva !== repetir) { err.textContent = 'Las dos contraseñas nuevas no coinciden.'; return; }
+    if (nueva === actual) { err.textContent = 'La contraseña nueva debe ser distinta de la actual.'; return; }
+
+    var boton = $('btnCambiarClave');
+    boton.disabled = true;
+    boton.textContent = 'Cambiando…';
+
+    // Firebase exige un inicio de sesión reciente para cambiar la contraseña,
+    // así que primero se confirma la actual y luego se cambia. Esto también
+    // evita que alguien la cambie dejando la sesión abierta en un equipo ajeno.
+    var credencial = firebase.auth.EmailAuthProvider.credential(usuario.email, actual);
+    usuario.reauthenticateWithCredential(credencial)
+      .then(function () { return usuario.updatePassword(nueva); })
+      .then(function () {
+        $('formClave').reset();
+        bien.textContent = 'Contraseña cambiada ✓ Úsala la próxima vez que entres.';
+        toast('Contraseña actualizada');
+        setTimeout(cerrarClave, 2400);
+      })
+      .catch(function (e) {
+        var mensajes = {
+          'auth/wrong-password': 'La contraseña actual no es correcta.',
+          'auth/invalid-credential': 'La contraseña actual no es correcta.',
+          'auth/weak-password': 'La contraseña nueva es demasiado débil.',
+          'auth/too-many-requests': 'Demasiados intentos. Espera un momento y vuelve a probar.',
+          'auth/network-request-failed': 'Sin conexión. Revisa tu internet e inténtalo otra vez.',
+          'auth/requires-recent-login': 'Por seguridad, cierra sesión, vuelve a entrar y repite el cambio.'
+        };
+        err.textContent = mensajes[e.code] || ('No se pudo cambiar: ' + e.message);
+      })
+      .then(function () {
+        boton.disabled = false;
+        boton.textContent = 'Cambiar contraseña';
+      });
+  }
+
   /* ============================== ARRANQUE ============================== */
   document.addEventListener('DOMContentLoaded', function () {
     if (!iniciarFirebase()) return;
@@ -485,6 +548,13 @@
       if (sucio && !confirm('Hay cambios sin guardar. ¿Salir igualmente?')) return;
       auth.signOut();
     });
+
+    // Cambiar contraseña
+    $('btnClave').addEventListener('click', abrirClave);
+    $('btnCancelarClave').addEventListener('click', cerrarClave);
+    $('formClave').addEventListener('submit', cambiarClave);
+    $('modalClave').addEventListener('click', function (e) { if (e.target === this) cerrarClave(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarClave(); });
     $('btnGuardar').addEventListener('click', guardar);
     $('btnDescargar').addEventListener('click', descargarCopia);
 

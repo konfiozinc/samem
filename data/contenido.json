@@ -1,0 +1,91 @@
+{
+  "_nota": "Contenido editable de la tarjeta SAMEM. Este archivo es el RESPALDO LOCAL: si Firebase no responde, la tarjeta se ve con esto. El panel admin escribe en Firebase (nodo /samem/contenido) y desde ahí se actualiza la tarjeta. Si editas este archivo a mano, sigue el mismo esquema.",
+  "actualizado": "2026-12-02",
+  "hero": {
+    "nombre": "SAMEM",
+    "tagline": "Empresa de seguridad en el hogar",
+    "descripcion": "Instalación, mantenimiento y reparación de cámaras, alarmas y plataformas de elevación vertical.",
+    "lema": "“Protegemos lo que más te importa”",
+    "estado": "Disponible 24 horas · 7 días",
+    "logo": "assets/img/logo.jpeg"
+  },
+  "sobre": {
+    "texto": "Somos una empresa de seguridad en el hogar con cobertura nacional. Realizamos instalación, mantenimiento y reparación de cámaras de seguridad, alarmas, plataformas de elevación vertical y demás soluciones tecnológicas.",
+    "diferenciales": [
+      { "icono": "🛡️", "texto": "Seguridad garantizada" },
+      { "icono": "⚡", "texto": "Respuesta rápida" },
+      { "icono": "🇨🇴", "texto": "Cobertura nacional" }
+    ]
+  },
+  "servicios": [
+    {
+      "id": "cctv",
+      "icono": "📹",
+      "nombre": "CCTV / Cámaras",
+      "resumen": "Videovigilancia · riel móvil",
+      "titulo": "CCTV / Cámaras de Seguridad",
+      "descripcion": "Sistemas de videovigilancia profesional para casa, empresa e industria. Especialistas en cámaras en riel móvil.",
+      "puntos": ["Cámaras domo y bullet", "Cámaras en riel móvil", "Monitoreo remoto", "Instalación profesional"],
+      "imagen": "assets/img/servicio-cctv.webp"
+    },
+    {
+      "id": "alarma",
+      "icono": "🚨",
+      "nombre": "Sistemas de Alarmas",
+      "resumen": "Paneles · sensores · sirenas",
+      "titulo": "Sistemas de Alarmas",
+      "descripcion": "Instalación de paneles de alarma, sensores de movimiento y sirenas para proteger tu hogar o negocio.",
+      "puntos": ["Paneles de alarma", "Sensores de movimiento PIR", "Sirenas", "Configuración y pruebas"],
+      "imagen": "assets/img/servicio-alarma.webp"
+    },
+    {
+      "id": "acceso",
+      "icono": "🔐",
+      "nombre": "Controles de Acceso",
+      "resumen": "Biométricos · lectores",
+      "titulo": "Controles de Acceso",
+      "descripcion": "Sistemas biométricos, lectores de tarjeta y control de ingreso para empresas y conjuntos.",
+      "puntos": ["Lectores biométricos", "Lectores de tarjeta", "Control de ingreso", "Integración con portería"],
+      "imagen": "assets/img/servicio-acceso.webp"
+    },
+    {
+      "id": "portero",
+      "icono": "📞",
+      "nombre": "Video Porteros",
+      "resumen": "Intercomunicadores",
+      "titulo": "Video Porteros e Intercomunicadores",
+      "descripcion": "Videoporteros para hogares, conjuntos residenciales y edificios empresariales.",
+      "puntos": ["Videoporteros", "Intercomunicadores", "Instalación en conjuntos", "Soporte y mantenimiento"],
+      "imagen": "assets/img/servicio-portero.webp"
+    },
+    {
+      "id": "ascensor",
+      "icono": "🛗",
+      "nombre": "Mantenimiento de Ascensores",
+      "resumen": "Preventivo y correctivo",
+      "titulo": "Mantenimiento de Equipos de Elevación Vertical",
+      "descripcion": "Mantenimiento preventivo y correctivo de ascensores y montacargas.",
+      "puntos": ["Mantenimiento preventivo", "Mantenimiento correctivo", "Ascensores y montacargas", "Diagnóstico técnico"],
+      "imagen": ""
+    }
+  ],
+  "porque": [
+    "Atención 24/7, siempre disponibles",
+    "Trabajos garantizados",
+    "Cobertura nacional"
+  ],
+  "galeria": [
+    { "imagen": "assets/img/servicio-cctv.webp", "alt": "Instalación de cámaras de seguridad SAMEM" },
+    { "imagen": "assets/img/servicio-alarma.webp", "alt": "Sistema de alarmas SAMEM" },
+    { "imagen": "assets/img/servicio-acceso.webp", "alt": "Control de acceso SAMEM" },
+    { "imagen": "assets/img/servicio-portero.webp", "alt": "Video portero SAMEM" }
+  ],
+  "contacto": {
+    "whatsapp": "573225288034",
+    "telefono": "573225288024",
+    "email": "samemsoluciones@gmail.com",
+    "instagram": "https://www.instagram.com/samemsoluciones",
+    "horario": "Atención: 24 horas · 7 días a la semana",
+    "saludo": "Hola Johnatan, quiero información sobre los servicios de SAMEM"
+  }
+}
